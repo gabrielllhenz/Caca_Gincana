@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Foto - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="temas.css">
+    <script src="tema.js"></script>
+
+    <style>
+        /* ===== Estilos Base ===== */
+        :root {
+            --primary-bg: #eff0f1; --card-bg: #ffffff;
+            --text-main: #333333; --accent-orange: #ff6b35; 
+            --btn-green: #00b894; --btn-cancel: #dfe6e9; --btn-cancel-text: #636e72;
+            
+            /* Gradiente do Botão Central */
+            --grad-green-start: #00b894; 
+            --grad-green-end: #00cec9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--primary-bg); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px; }
+
+        /* Header */
+        .top-header { background-color: var(--card-bg); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #555; cursor: pointer; }
+
+        /* --- RODAPÉ COM DESTAQUE CENTRAL --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid #e0e0e0; z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: #999; font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        /* Botão Central Flutuante (Enviar) */
+        .center-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; text-decoration: none; color: inherit;
+        }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4);
+            border: 5px solid var(--primary-bg);
+            transition: transform 0.2s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: #999; margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .page-header { text-align: center; margin-bottom: 25px; }
+        .page-title { font-size: 1.6rem; color: #2c3e50; margin-bottom: 5px; }
+
+        /* Card do Formulário */
+        .form-card {
+            background: var(--card-bg); border-radius: 18px; padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .input-group { margin-bottom: 20px; }
+        .input-label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; color: #555; }
+        
+        select {
+            width: 100%; padding: 12px; border-radius: 10px;
+            border: 1px solid #e0e0e0; font-size: 1rem; outline: none; background-color: #fafafa;
+            cursor: pointer;
+        }
+        select:focus { border-color: var(--accent-orange); background-color: #fff; }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #ccc; border-radius: 12px; height: 250px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; background-color: #fafafa; transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .upload-area:hover { border-color: var(--accent-orange); background-color: #fff; }
+        .upload-placeholder { display: flex; flex-direction: column; align-items: center; }
+        .upload-icon { font-size: 2.5rem; color: #aaa; margin-bottom: 10px; }
+        
+        #previewImg { display: none; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+        
+        /* BOTÃO REMOVER CORRIGIDO */
+        .remove-image-btn {
+            display: none;
+            position: absolute; top: 5px; right: 5px;
+            background-color: var(--accent-orange);
+            color: white; border: none; border-radius: 50%;
+            width: 32px; height: 32px; cursor: pointer;
+            z-index: 10; font-size: 1rem;
+            align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Botões */
+        .btn-group { display: flex; gap: 15px; margin-top: 30px; }
+        .btn { flex: 1; padding: 15px; border-radius: 10px; font-weight: 700; border: none; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        
+        .btn-submit { background-color: var(--btn-green); color: white; }
+        .btn-submit:hover { transform: translateY(-2px); opacity: 0.9; }
+        
+        .btn-cancel { background-color: var(--btn-cancel); color: var(--btn-cancel-text); }
+        .btn-cancel:hover { background-color: #d1d8dd; }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="UserHome.html" class="brand">
+            <i class="fa-solid fa-map-location-dot"></i> <span>Caça Tesouro</span>
+        </a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Enviar Comprovação</h1>
+            <p style="color:#888;">Mostre que sua equipe encontrou o local!</p>
+        </div>
+
+        <div class="form-card">
+            <form onsubmit="return false;">
+                
+                <div class="input-group">
+                    <label class="input-label">Selecione a Fase</label>
+                    <select>
+                        <option value="" disabled selected>Escolha qual prova você completou...</option>
+                        <option value="1">Fase 1 - A Ponte Velha</option>
+                        <option value="2">Fase 2 - O Guardião</option>
+                        <option value="3">Fase 3 - Mirante</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Foto do Local</label>
+                    <div class="upload-area" onclick="document.getElementById('cameraInput').click()">
+                        <input type="file" id="cameraInput" hidden accept="image/*" capture="environment" onchange="showImage(event)">
+                        
+                        <div class="upload-placeholder" id="placeholder">
+                            <i class="fa-solid fa-camera upload-icon"></i>
+                            <p>Tirar foto ou escolher da galeria</p>
+                        </div>
+
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="remove-image-btn" id="removeBtn" onclick="removeImage(event)">
+                            <i class="fa-solid fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-cancel" onclick="window.location.href='UserHome.html'">Cancelar</button>
+                    <button class="btn btn-submit"><i class="fa-solid fa-paper-plane"></i> Enviar Agora</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        
+        <a href="UserProvas.html" class="nav-item"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        
+        <a href="UserDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        function showImage(event) {
+            const input = event.target;
+            const file = input.files[0];
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            if (file) {
+                fotoSelecionada = file; // Salvar arquivo para upload
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    removeBtn.style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+
+        function removeImage(event) {
+            event.stopPropagation();
+            const input = document.getElementById('cameraInput');
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            input.value = "";
+            img.src = "";
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+            removeBtn.style.display = 'none';
+        }
+    </script>
+
+    <script>
+const API_URL = 'http://localhost/caca-tesouro/api/';
+
+// Dados da equipe logada
+const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+
+// Dados da prova selecionada (se vier da tela de detalhe)
+const prova = JSON.parse(localStorage.getItem('prova_selecionada') || '{}');
+
+let fotoSelecionada = null;
+let latitude = null;
+let longitude = null;
+
+// Capturar localização
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            latitude = position.coords.latitude;
+            longitude = position.coords.longitude;
+            console.log('Localização capturada:', latitude, longitude);
+        },
+        (error) => {
+            console.log('Erro ao capturar localização:', error);
+        }
+    );
+}
+
+// Quando selecionar arquivo
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        fotoSelecionada = file;
+        
+        // Mostrar preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // Buscar elemento de preview se existir
+            let preview = document.getElementById('photoPreview');
+            if (!preview) {
+                preview = document.createElement('img');
+                preview.id = 'photoPreview';
+                preview.style.cssText = 'max-width: 100%; border-radius: 12px; margin: 15px 0;';
+                
+                // Inserir após o botão de upload
+                const uploadArea = document.querySelector('.upload-area') || document.querySelector('.container');
+                uploadArea.appendChild(preview);
+            }
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Adicionar event listener no input file
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('input[type="file"]');
+    if (fileInput) {
+        fileInput.addEventListener('change', handleFileSelect);
+    }
+});
+
+// Enviar foto
+async function enviarFoto() {
+    if (!fotoSelecionada) {
+        alert('Selecione uma foto primeiro!');
+        return;
+    }
+    
+    if (!equipe.id) {
+        alert('Erro: equipe não identificada. Faça login novamente.');
+        return;
+    }
+    
+    // Se não tiver prova selecionada, pedir para escolher
+    let id_prova = prova.id_prova;
+    if (!id_prova) {
+        // Carregar lista de provas para escolher
+        const provas = await carregarProvasParaSelecao();
+        if (provas.length === 0) {
+            alert('Nenhuma prova disponível');
+            return;
+        }
+        
+        // Usar a primeira prova por enquanto (pode melhorar depois com um select)
+        id_prova = provas[0].id_prova;
+    }
+    
+    const formData = new FormData();
+    formData.append('foto', fotoSelecionada);
+    formData.append('id_equipe', equipe.id);
+    formData.append('id_prova', id_prova);
+    if (latitude) formData.append('latitude', latitude);
+    if (longitude) formData.append('longitude', longitude);
+    
+    try {
+        const response = await fetch(API_URL + 'upload_foto.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            alert(data.mensagem);
+            window.location.href = 'UserHome.html';
+        } else {
+            alert(data.mensagem || 'Erro ao enviar foto');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
+
+async function carregarProvasParaSelecao() {
+    try {
+        const response = await fetch(API_URL + 'provas.php');
+        const data = await response.json();
+        return data.sucesso ? data.provas : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+// Adicionar evento ao botão de enviar
+document.addEventListener('DOMContentLoaded', function() {
+    const btnEnviar = document.querySelector('.btn-submit');
+    
+    if (btnEnviar) {
+        console.log('Botão encontrado:', btnEnviar);
+        btnEnviar.addEventListener('click', function(e) {
+            e.preventDefault();
+            enviarFoto();
+        });
+    } else {
+        console.log('Botão não encontrado');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Prova - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="temas.css">
+    <script src="tema.js"></script>
+
+    <style>
+        /* ===== Estilos Base ===== */
+        :root {
+            --primary-bg: #eff0f1; --card-bg: #ffffff;
+            --text-main: #333333; --accent-orange: #ff6b35; 
+            --input-border: #e0e0e0;
+            --indigo-light: #e0e7ff; --indigo-dark: #4c6ef5;
+            --danger-red: #ff4757;
+            
+            /* Gradiente do Botão Central */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--primary-bg); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px; }
+
+        /* Header */
+        .top-header { background-color: var(--card-bg); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .page-header { text-align: center; margin-bottom: 25px; }
+        .page-title { font-size: 1.6rem; color: #2c3e50; margin-bottom: 5px; }
+
+        /* Card do Formulário */
+        .form-card {
+            background: var(--card-bg); border-radius: 18px; padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02);
+            margin-bottom: 30px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+        .input-label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; color: #555; }
+        
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%; padding: 12px; border-radius: 10px;
+            border: 1px solid var(--input-border); font-size: 1rem; outline: none; transition: .2s;
+            background-color: #fafafa;
+        }
+        input:focus, textarea:focus { border-color: var(--accent-orange); background-color: #fff; }
+        textarea { height: 100px; resize: vertical; }
+
+        /* --- UPLOAD DE IMAGEM INTEGRADO (CORRIGIDO) --- */
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            height: 250px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Centraliza verticalmente */
+            align-items: center; /* Centraliza horizontalmente */
+            cursor: pointer;
+            background-color: #fafafa;
+            transition: 0.2s;
+            position: relative; 
+            overflow: hidden;
+            padding: 10px;
+        }
+        .upload-area:hover { border-color: var(--accent-orange); background-color: #fff; }
+        
+        .upload-placeholder {
+            display: flex; flex-direction: column; align-items: center;
+            transition: opacity 0.2s;
+        }
+        .upload-icon { font-size: 2rem; color: #aaa; margin-bottom: 10px; }
+        .upload-text { font-size: 0.9rem; color: #666; }
+
+        /* A imagem de preview (CORRIGIDO) */
+        #previewImg {
+            display: none;
+            max-width: 100%;  
+            max-height: 100%; 
+            object-fit: contain; 
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .remove-image-btn {
+            display: none;
+            position: absolute;
+            top: 10px; right: 10px;
+            background-color: rgba(255, 71, 87, 0.9);
+            color: white; border: none; border-radius: 50%;
+            width: 35px; height: 35px;
+            cursor: pointer;
+            z-index: 10;
+            align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .remove-image-btn:hover { transform: scale(1.1); }
+
+        .save-btn {
+            background: var(--indigo-dark); color: white; border: none; width: 100%; padding: 15px;
+            border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px;
+            transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .save-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Lista de Fases */
+        .stages-list { display: flex; flex-direction: column; gap: 15px; }
+        .section-title { font-size: 1.2rem; font-weight: 700; color: #333; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .stage-item {
+            background: white; border-radius: 12px; padding: 20px;
+            border-left: 5px solid var(--indigo-dark);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .stage-info h4 { font-size: 1.1rem; color: #333; margin-bottom: 5px; }
+        .stage-info p { font-size: 0.9rem; color: #666; }
+        .stage-actions { display: flex; gap: 10px; }
+        .action-btn { width: 35px; height: 35px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-edit { background: #e6f7ff; color: #0099ff; }
+        .btn-delete { background: #fff5f5; color: #ff4757; }
+
+        /* --- RODAPÉ PERSONALIZADO (FLOATING CENTER) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid #e0e0e0; z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: #999; font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        /* O Botão Central Flutuante */
+        .center-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; text-decoration: none; color: inherit;
+        }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--primary-bg);
+            transition: transform 0.2s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: #999; margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand"><i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span></a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Configurar Provas</h1>
+            <p style="color:#888;">Defina os enigmas e respostas de cada fase</p>
+        </div>
+
+        <div class="form-card">
+            <div class="input-group">
+                <label class="input-label">Título da Fase</label>
+                <input type="text" placeholder="Ex: Fase 1 - A Ponte Velha">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Enigma / Pergunta (Texto)</label>
+                <textarea placeholder="Digite o enigma que as equipes devem resolver..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Imagem do Enigma (Opcional)</label>
+                
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="showImage(event)">
+                    
+                    <div class="upload-placeholder" id="placeholder">
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <p class="upload-text">Clique para enviar uma imagem (Max: 5MB)</p>
+                    </div>
+
+                    <img id="previewImg" src="" alt="Preview">
+                    
+                    <button class="remove-image-btn" id="removeBtn" onclick="removeImage(event)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Local Correto / Resposta</label>
+                <input type="text" placeholder="Ex: Estátua do Fundador">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Pontuação da Fase</label>
+                <input type="number" placeholder="Ex: 100">
+            </div>
+
+            <button class="save-btn"><i class="fa-solid fa-plus"></i> Adicionar Fase</button>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-list-ol"></i> Fases Configuradas</div>
+
+        <div class="stages-list">
+            <div class="stage-item">
+                <div class="stage-info">
+                    <h4>Fase 1: A Ponte Velha</h4>
+                    <p>Enigma: "Onde o rio cruza o ferro..."</p>
+                </div>
+                <div class="stage-actions">
+                    <button class="action-btn btn-edit"><i class="fa-solid fa-pen"></i></button>
+                    <button class="action-btn btn-delete"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+ <script>
+const API_URL = 'http://localhost/caca-tesouro/api/';
+let imagemUploadedUrl = null;
+
+function showImage(event) {
+    const input = event.target;
+    const img = document.getElementById('previewImg');
+    const placeholder = document.getElementById('placeholder');
+    const removeBtn = document.getElementById('removeBtn');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            removeBtn.style.display = 'flex';
+        };
+        reader.readAsDataURL(input.files[0]);
+        
+        // Upload da imagem
+        uploadImagem(input.files[0]);
+    }
+}
+
+async function uploadImagem(file) {
+    const formData = new FormData();
+    formData.append('imagem', file);
+    
+    try {
+        const response = await fetch(API_URL + 'upload_enigma.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            imagemUploadedUrl = data.url;
+            console.log('Imagem enviada:', imagemUploadedUrl);
+        } else {
+            alert(data.mensagem || 'Erro ao enviar imagem');
+        }
+    } catch (error) {
+        console.error('Erro ao enviar imagem:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
+
+function removeImage(event) {
+    event.stopPropagation();
+    const input = document.getElementById('fileInput');
+    const img = document.getElementById('previewImg');
+    const placeholder = document.getElementById('placeholder');
+    const removeBtn = document.getElementById('removeBtn');
+    
+    input.value = '';
+    img.src = '';
+    img.style.display = 'none';
+    placeholder.style.display = 'flex';
+    removeBtn.style.display = 'none';
+    imagemUploadedUrl = null;
+}
+
+// Adicionar fase/prova
+async function adicionarFase() {
+    const titulo = document.querySelector('input[placeholder*="Fase 1"]').value;
+    const enigma = document.querySelector('textarea[placeholder*="enigma"]').value;
+    const local = document.querySelector('input[placeholder*="Estátua"]').value;
+    const pontuacao = document.querySelector('input[placeholder*="100"]').value;
+    
+    // Validações
+    if (!titulo) {
+        alert('Digite o título da fase');
+        return;
+    }
+    
+    if (!enigma) {
+        alert('Digite o enigma/pergunta');
+        return;
+    }
+    
+    if (!local) {
+        alert('Digite o local correto (resposta)');
+        return;
+    }
+    
+    if (!pontuacao || pontuacao <= 0) {
+        alert('Digite uma pontuação válida');
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_URL + 'provas.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                titulo: titulo,
+                enigma: enigma,
+                imagem_url: imagemUploadedUrl,
+                local_correto: local,
+                pontuacao: parseInt(pontuacao)
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            alert('Fase adicionada com sucesso!');
+            // Limpar campos
+            document.querySelector('input[placeholder*="Fase 1"]').value = '';
+            document.querySelector('textarea[placeholder*="enigma"]').value = '';
+            document.querySelector('input[placeholder*="Estátua"]').value = '';
+            document.querySelector('input[placeholder*="100"]').value = '';
+            removeImage({ stopPropagation: () => {} });
+            
+            // Recarregar lista de fases
+            carregarFases();
+        } else {
+            alert(data.mensagem || 'Erro ao adicionar fase');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
+
+// Carregar fases já criadas
+async function carregarFases() {
+    try {
+        const response = await fetch(API_URL + 'provas.php');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            const container = document.querySelector('.stages-list');
+            container.innerHTML = '';
+            
+            data.provas.forEach((prova, index) => {
+                const div = document.createElement('div');
+                div.className = 'stage-item';
+                div.innerHTML = `
+                    <div class="stage-info">
+                        <h4>${prova.titulo}</h4>
+                        <p>${prova.enigma.substring(0, 50)}...</p>
+                    </div>
+                    <div class="stage-actions">
+                        <button class="action-btn btn-edit" onclick="editarFase(${prova.id_prova})">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deletarFase(${prova.id_prova})">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+    } catch (error) {
+        console.error('Erro ao carregar fases:', error);
+    }
+}
+
+async function deletarFase(id) {
+    if (!confirm('Deseja realmente deletar esta fase?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_URL + 'provas.php', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            alert('Fase deletada com sucesso!');
+            carregarFases();
+        } else {
+            alert(data.mensagem || 'Erro ao deletar fase');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
+
+function editarFase(id) {
+    alert('Funcionalidade de edição será implementada em breve!');
+    // Pode implementar depois se quiser
+}
+
+// Adicionar evento ao botão
+document.querySelector('.save-btn').addEventListener('click', adicionarFase);
+
+// Carregar fases ao abrir a página
+carregarFases();
+</script>
+
+</body>
+</html>

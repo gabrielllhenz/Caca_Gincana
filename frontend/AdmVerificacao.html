@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação de Fotos - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="temas.css">
+    <script src="tema.js"></script>
+
+    <style>
+        /* ===== Estilos Padrão ===== */
+        :root {
+            --primary-bg: #eff0f1;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --accent-orange: #ff6b35;
+
+            --btn-success: #2ecc71;
+            --btn-danger: #ff4757;
+            
+            /* Gradiente do Botão Central */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--primary-bg); color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px;
+        }
+
+        /* Header Superior */
+        .top-header {
+            background-color: var(--card-bg); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #555; cursor: pointer; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .page-header { text-align: center; margin-bottom: 25px; }
+        .page-title { font-size: 1.5rem; color: #2c3e50; margin-bottom: 5px; }
+        .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ===== Card de Verificação ===== */
+        .verification-list { display: flex; flex-direction: column; gap: 20px; }
+
+        .verify-card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); animation: fadeIn 0.4s ease-out;
+            border: 1px solid #f0f0f0;
+        }
+
+        .card-head {
+            padding: 15px 20px; border-bottom: 1px solid #f0f0f0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .team-name { font-weight: 700; color: #333; display: flex; align-items: center; gap: 8px; }
+        .team-badge { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .time-sent { font-size: 0.75rem; color: #999; }
+
+        .photo-container {
+            width: 100%; height: 250px; background-color: #eee;
+            position: relative; overflow: hidden;
+        }
+        .photo-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .photo-container:hover img { transform: scale(1.05); }
+
+        .card-body { padding: 20px; }
+        .location-info {
+            margin-bottom: 20px; background-color: #f8f9fa; padding: 10px;
+            border-radius: 8px; font-size: 0.9rem; color: #555;
+            border-left: 4px solid var(--accent-orange);
+        }
+        .location-info strong { display: block; color: #333; margin-bottom: 2px; }
+
+        /* Botões de Ação */
+        .action-buttons { display: flex; gap: 10px; }
+        .btn {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 8px; color: white; font-size: 0.9rem; transition: opacity 0.2s, transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-approve { background-color: var(--btn-success); }
+        .btn-reject { background-color: var(--btn-danger); }
+
+        /* --- RODAPÉ PERSONALIZADO (FLOATING CENTER) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid #e0e0e0; z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: #999; font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        /* O Botão Central Flutuante */
+        .center-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; text-decoration: none; color: inherit;
+        }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--primary-bg);
+            transition: transform 0.2s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: #999; margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); height: 0; margin: 0; padding: 0; } }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand"><i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span></a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Validação de Fotos</h1>
+            <p class="page-subtitle">Confirme se as equipes estão no local correto</p>
+        </div>
+
+        <div class="verification-list" id="list">
+
+            <div class="verify-card" id="card-1">
+                <div class="card-head">
+                    <span class="team-name">
+                        <span class="team-badge" style="background: #ff4757;"></span>
+                        Equipe Vermelha
+                    </span>
+                    <span class="time-sent">Há 2 min</span>
+                </div>
+                <div class="photo-container">
+                    <img src="https://lh3.googleusercontent.com/proxy/vsuJhPwnpueMWOET6dnbQ_4PxEAOcLpB4aBDYJ1gUNMwqwg3vxdjVLNKt0cFhoON5FtavjYrNlmFDJRFoSFhJjA1L6yKqnzX5thTMMTUwssQRL2ESdFDnBiTftAmf56TxAGftMKh" alt="Foto enviada">
+                </div>
+                <div class="card-body">
+                    <div class="location-info">
+                        <strong>Prova Atual: Nível 3</strong>
+                        Local esperado: Estátua do Fundador (Praça Central)
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-reject" onclick="processCard('card-1', false)">
+                            <i class="fa-solid fa-xmark"></i> Incorreto
+                        </button>
+                        <button class="btn btn-approve" onclick="processCard('card-1', true)">
+                            <i class="fa-solid fa-check"></i> Correto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="verify-card" id="card-2">
+                <div class="card-head">
+                    <span class="team-name">
+                        <span class="team-badge" style="background: #2e86de;"></span>
+                        Equipe Azul
+                    </span>
+                    <span class="time-sent">Há 15 min</span>
+                </div>
+                <div class="photo-container">
+                    <img src="https://londripeixesp.com.br/wp-content/uploads/2024/08/file-peixe1.jpg" alt="Foto enviada">
+                </div>
+                <div class="card-body">
+                    <div class="location-info">
+                        <strong>Prova Atual: Nível 2</strong>
+                        Local esperado: Antiga Estação de Trem
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-reject" onclick="processCard('card-2', false)">
+                            <i class="fa-solid fa-xmark"></i> Incorreto
+                        </button>
+                        <button class="btn btn-approve" onclick="processCard('card-2', true)">
+                            <i class="fa-solid fa-check"></i> Correto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="empty-msg" style="display:none; text-align:center; color:#888; margin-top:50px;">
+            <i class="fa-solid fa-check-circle" style="font-size:3rem; color:#ccc; margin-bottom:15px;"></i>
+            <p>Tudo limpo! Nenhuma foto pendente.</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+    <script>
+        function processCard(cardId, isApproved) {
+            const card = document.getElementById(cardId);
+            if (isApproved) {
+                alert("Local Confirmado! Pontos atribuídos.");
+            }
+            card.style.animation = "fadeOut 0.5s forwards";
+            setTimeout(() => {
+                card.remove();
+                checkEmpty();
+            }, 500);
+        }
+
+        function checkEmpty() {
+            const list = document.getElementById('list');
+            if (list.children.length === 0) {
+                document.getElementById('empty-msg').style.display = 'block';
+            }
+        }
+    </script>
+
+    <script>
+const API_URL = 'http://localhost/caca-tesouro/api/';
+
+// Carregar fotos pendentes
+async function carregarFotosPendentes() {
+    try {
+        const response = await fetch(API_URL + 'validacao.php?status=pendente');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            const container = document.querySelector('.verification-container') || document.querySelector('.container');
+            
+            // Atualizar badge de notificação se existir
+            const badge = document.querySelector('.notification-badge');
+            if (badge) {
+                badge.textContent = data.total;
+            }
+            
+            // Limpar container
+            const header = container.querySelector('.page-header');
+            container.innerHTML = '';
+            if (header) container.appendChild(header);
+            
+            if (data.fotos.length === 0) {
+                const emptyMsg = document.createElement('p');
+                emptyMsg.style.cssText = 'text-align: center; color: #999; padding: 40px;';
+                emptyMsg.textContent = 'Nenhuma foto pendente de validação';
+                container.appendChild(emptyMsg);
+                return;
+            }
+            
+            // Criar cards de fotos
+            data.fotos.forEach(foto => {
+                const card = document.createElement('div');
+                card.style.cssText = `
+                    background: white;
+                    border-radius: 16px;
+                    padding: 20px;
+                    margin-bottom: 20px;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+                `;
+                
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <h3 style="margin: 0; color: #2c3e50;">
+                                <span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: ${foto.cor_equipe}; margin-right: 8px;"></span>
+                                ${foto.nome_equipe}
+                            </h3>
+                            <p style="margin: 5px 0 0 0; color: #888; font-size: 0.9rem;">
+                                ${foto.titulo_prova}
+                            </p>
+                        </div>
+                        <span style="background: #fff0e6; color: #ff7675; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;">
+                            Pendente
+                        </span>
+                    </div>
+                    
+                    <img src="http://localhost/caca-tesouro/${foto.foto_url}" 
+                         style="width: 100%; border-radius: 12px; margin-bottom: 15px; cursor: pointer;"
+                         onclick="window.open('http://localhost/caca-tesouro/${foto.foto_url}', '_blank')"
+                         alt="Foto enviada">
+                    
+                    <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                        <i class="fa-solid fa-map-marker-alt" style="color: #ff6b35;"></i>
+                        Local esperado: <strong>${foto.local_correto}</strong>
+                    </p>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="validarFoto(${foto.id_foto}, 'aprovar')" 
+                                style="flex: 1; background: #00b894; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                            <i class="fa-solid fa-check"></i> Aprovar
+                        </button>
+                        <button onclick="validarFoto(${foto.id_foto}, 'rejeitar')" 
+                                style="flex: 1; background: #ff4757; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                            <i class="fa-solid fa-times"></i> Rejeitar
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+    } catch (error) {
+        console.error('Erro ao carregar fotos:', error);
+    }
+}
+
+// Validar foto
+async function validarFoto(id_foto, acao) {
+    if (!confirm(`Confirma ${acao === 'aprovar' ? 'aprovação' : 'rejeição'} desta foto?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_URL + 'validacao.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_foto: id_foto,
+                acao: acao
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            alert(data.mensagem);
+            carregarFotosPendentes(); // Recarregar lista
+        } else {
+            alert(data.mensagem || 'Erro ao validar foto');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+        alert('Erro ao conectar com o servidor');
+    }
+}
+
+// Carregar ao abrir a página
+carregarFotosPendentes();
+
+// Atualizar a cada 30 segundos
+setInterval(carregarFotosPendentes, 30000);
+</script>
+
+
+</body>
+</html>

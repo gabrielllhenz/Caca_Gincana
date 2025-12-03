@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adicionar Dicas - ADM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="temas.css">
+    <script src="tema.js"></script>
+
+    <style>
+        /* ===== Estilos Base ===== */
+        :root {
+            --primary-bg: #eff0f1; --card-bg: #ffffff;
+            --text-main: #333333; --accent-orange: #ff6b35;
+            --btn-green: #00b86b; --btn-blue: #0099ff; --btn-red: #ff4757;
+            
+            /* Gradiente do Botão Central */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--primary-bg); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px; }
+
+        .top-header { background-color: var(--card-bg); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #555; cursor: pointer; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 25px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: #2c3e50; }
+        .subtitle { color: #888; font-size: 0.95rem; }
+
+        .form-card { background: var(--card-bg); border-radius: 18px; padding: 30px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.02); animation: fadeIn .4s ease-in-out; }
+        .form { display: flex; flex-direction: column; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+        input, textarea { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #e0e0e0; font-size: 1rem; outline: none; transition: .25s; background-color: #f9f9f9; }
+        input:focus, textarea:focus { border-color: var(--accent-orange); background-color: #fff; }
+        textarea { height: 100px; resize: none; }
+
+        /* --- UPLOAD ESTILIZADO --- */
+        .upload-area {
+            border: 2px dashed #ccc; border-radius: 12px; 
+            height: 250px; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; background-color: #fafafa; transition: 0.2s;
+            position: relative; overflow: hidden;
+            padding: 10px;
+        }
+        .upload-area:hover { border-color: var(--accent-orange); background-color: #fff; }
+        .upload-placeholder { display: flex; flex-direction: column; align-items: center; }
+        .upload-icon { font-size: 2rem; color: #aaa; margin-bottom: 10px; }
+        .upload-text { font-size: 0.9rem; color: #666; }
+        
+        #previewImg { 
+            display: none; 
+            max-width: 100%; max-height: 100%; object-fit: contain; 
+            border-radius: 8px;
+        }
+        
+        .remove-image-btn {
+            display: none; position: absolute; top: 10px; right: 10px;
+            background-color: rgba(255, 71, 87, 0.9); color: white; border: none;
+            border-radius: 50%; width: 35px; height: 35px; cursor: pointer;
+            z-index: 10; align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.2s;
+        }
+        .remove-image-btn:hover { transform: scale(1.1); }
+
+        .btn-group { display: flex; gap: 12px; margin-top: 10px; }
+        .btn { flex: 1; padding: 12px; border-radius: 10px; font-weight: 600; border: none; cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .save { background: var(--btn-green); } .edit { background: var(--btn-blue); } .delete { background: var(--btn-red); }
+
+        /* --- RODAPÉ PERSONALIZADO (FLOATING CENTER) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid #e0e0e0; z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: #999; font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        /* O Botão Central Flutuante */
+        .center-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; text-decoration: none; color: inherit;
+        }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--primary-bg);
+            transition: transform 0.2s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: #999; margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand"><i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span></a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="intro-text">
+            <h1 class="title">Gerenciar Dicas</h1>
+            <p class="subtitle">Adicione ou edite charadas para as equipes</p>
+        </div>
+
+        <div class="form-card">
+            <form class="form" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Nível da Charada</label>
+                    <input type="number" placeholder="Ex: 1, 2, 3...">
+                </div>
+
+                <div class="form-group">
+                    <label>Texto da Charada (Obrigatório)</label>
+                    <textarea placeholder="Digite a charada misteriosa aqui..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Imagem da Dica (Opcional)</label>
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" hidden accept="image/*" onchange="showImage(event)">
+                        <div class="upload-placeholder" id="placeholder">
+                            <i class="fa-regular fa-image upload-icon"></i>
+                            <p class="upload-text">Clique aqui para enviar uma imagem</p>
+                        </div>
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="remove-image-btn" id="removeBtn" onclick="removeImage(event)">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Local Esperado (Resposta)</label>
+                    <input type="text" placeholder="Ex: Praça Central">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn save"><i class="fa-solid fa-check"></i> Salvar</button>
+                    <button class="btn edit"><i class="fa-solid fa-pen"></i> Editar</button>
+                    <button class="btn delete"><i class="fa-solid fa-trash"></i> Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item active">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+    <script>
+        function showImage(event) {
+            const input = event.target;
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    removeBtn.style.display = 'flex';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage(event) {
+            event.stopPropagation();
+            const input = document.getElementById('fileInput');
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            input.value = "";
+            img.src = "";
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+            removeBtn.style.display = 'none';
+        }
+    </script>
+
+    <script>
+const API_URL = 'http://localhost/caca-tesouro/api/';
+let imagemUploadedUrl = null;
+let dicaEditandoId = null; // Para controlar se está editando
+
+// Funções de imagem (mantém as originais)
+function showImage(event) {
+    const input = event.target;
+    const img = document.getElementById('previewImg');
+    const placeholder = document.getElementById('placeholder');
+    const removeBtn = document.getElementById('removeBtn');
+
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            removeBtn.style.display = 'flex';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeImage(event) {
+    event.stopPropagation();
+    const input = document.getElementById('fileInput');
+    const img = document.getElementById('previewImg');
+    const placeholder = document.getElementById('placeholder');
+    const removeBtn = document.getElementById('removeBtn');
+
+    input.value = "";
+    img.src = "";
+    img.style.display = 'none';
+    placeholder.style.display = 'flex';
+    removeBtn.style.display = 'none';
+}
+
+// Carregar provas no select
+async function carregarProvas() {
+    try {
+        const response = await fetch(API_URL + 'provas.php');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            const inputNivel = document.querySelector('input[type="number"]');
+            const select = document.createElement('select');
+            select.id = 'select-prova';
+            select.style.cssText = 'width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e0e0e0; font-size: 1rem; background: #f9f9f9;';
+            select.innerHTML = '<option value="">Escolha uma prova...</option>';
+            
+            data.provas.forEach(prova => {
+                const option = document.createElement('option');
+                option.value = prova.id_prova;
+                option.textContent = prova.titulo;
+                select.appendChild(option);
+            });
+            
+            inputNivel.parentNode.replaceChild(select, inputNivel);
+            inputNivel.parentNode.querySelector('label').textContent = 'Escolha a Prova';
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+}
+
+// Salvar ou atualizar dica
+// Modificar a função salvarDica (procure por essa parte)
+function salvarDica() {
+    const selectProva = document.getElementById('select-prova');
+    const textarea = document.querySelector('textarea');
+    const fileInput = document.getElementById('fileInput');
+    
+    const id_prova = selectProva ? selectProva.value : null;
+    const texto_dica = textarea ? textarea.value : '';
+    
+    if (!id_prova) {
+        alert('Selecione uma prova!');
+        return;
+    }
+    
+    if (!texto_dica) {
+        alert('Digite o texto da dica!');
+        return;
+    }
+    
+    // Upload de imagem primeiro (se houver)
+    if (fileInput && fileInput.files.length > 0) {
+        uploadImagemDica(fileInput.files[0], function(imagemUrl) {
+            enviarDica(id_prova, texto_dica, imagemUrl);
+        });
+    } else {
+        enviarDica(id_prova, texto_dica, null);
+    }
+}
+
+// Função auxiliar para upload
+function uploadImagemDica(file, callback) {
+    const formData = new FormData();
+    formData.append('imagem', file);
+    
+    fetch(API_URL + 'upload_enigma.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.sucesso) {
+            callback(data.url);
+        } else {
+            callback(null);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        callback(null);
+    });
+}
+
+// Função para enviar a dica
+function enviarDica(id_prova, texto_dica, imagem_url) {
+    if (dicaEditandoId) {
+        atualizarDica(dicaEditandoId, id_prova, texto_dica, imagem_url);
+    } else {
+        fetch(API_URL + 'dicas.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                id_prova: id_prova,
+                texto_dica: texto_dica,
+                imagem_url: imagem_url,
+                custo_pontos: 0
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.sucesso) {
+                alert('Dica salva!');
+                limparFormulario();
+                carregarDicas();
+            } else {
+                alert('Erro: ' + (data.mensagem || 'Erro desconhecido'));
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Erro ao conectar com servidor');
+        });
+    }
+}
+
+// Carregar dicas
+async function carregarDicas() {
+    try {
+        const response = await fetch(API_URL + 'dicas.php');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            let container = document.querySelector('.dicas-list');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'dicas-list';
+                container.style.marginTop = '30px';
+                document.querySelector('.container').appendChild(container);
+            }
+            
+            container.innerHTML = '<h3 style="margin-bottom: 15px; color: #2c3e50;">Dicas Cadastradas</h3>';
+            
+            if (data.dicas.length === 0) {
+                container.innerHTML += '<p style="text-align: center; color: #999;">Nenhuma dica cadastrada</p>';
+                return;
+            }
+            
+            data.dicas.forEach(dica => {
+                const card = document.createElement('div');
+                card.style.cssText = `
+                    background: white;
+                    border-radius: 12px;
+                    padding: 15px;
+                    margin-bottom: 10px;
+                    border-left: 4px solid #3498db;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+                `;
+                
+                card.innerHTML = `
+                    <div style="flex: 1;">
+                        <h4 style="margin: 0 0 5px 0; color: #2c3e50; font-size: 0.9rem;">
+                            ${dica.titulo_prova}
+                        </h4>
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                            ${dica.texto_dica}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button onclick="editarDica(${dica.id_dica}, ${dica.id_prova}, '${dica.texto_dica.replace(/'/g, "\\'")}')" 
+                                style="background: #0099ff; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deletarDica(${dica.id_dica})" 
+                                style="background: #ff4757; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+}
+
+// Editar dica
+function editarDica(id, id_prova, texto) {
+    dicaEditandoId = id;
+    
+    const selectProva = document.getElementById('select-prova');
+    const textarea = document.querySelector('textarea');
+    const btnSalvar = document.querySelector('.btn.save');
+    
+    if (selectProva) selectProva.value = id_prova;
+    if (textarea) textarea.value = texto;
+    if (btnSalvar) {
+        btnSalvar.innerHTML = '<i class="fa-solid fa-check"></i> Atualizar';
+        btnSalvar.style.background = '#0099ff';
+    }
+    
+    // Scroll para o topo
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Cancelar edição
+function cancelarEdicao() {
+    limparFormulario();
+}
+
+// Limpar formulário
+function limparFormulario() {
+    dicaEditandoId = null;
+    
+    const selectProva = document.getElementById('select-prova');
+    const textarea = document.querySelector('textarea');
+    const inputLocal = document.querySelector('input[type="text"]');
+    const btnSalvar = document.querySelector('.btn.save');
+    
+    if (selectProva) selectProva.value = '';
+    if (textarea) textarea.value = '';
+    if (inputLocal) inputLocal.value = '';
+    if (btnSalvar) {
+        btnSalvar.innerHTML = '<i class="fa-solid fa-check"></i> Salvar';
+        btnSalvar.style.background = '#00b86b';
+    }
+}
+
+// Deletar dica
+async function deletarDica(id) {
+    if (!confirm('Deseja realmente deletar esta dica?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_URL + 'dicas.php', {
+            method: 'DELETE',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'id=' + id
+        });
+        
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            alert('Dica deletada!');
+            carregarDicas();
+        } else {
+            alert(data.mensagem || 'Erro ao deletar');
+        }
+    } catch (error) {
+        console.error('Erro:', error);
+    }
+}
+
+// Quando a página carregar
+window.addEventListener('DOMContentLoaded', function() {
+    carregarProvas();
+    carregarDicas();
+    
+    const btnSalvar = document.querySelector('.btn.save');
+    const btnEditar = document.querySelector('.btn.edit');
+    const btnExcluir = document.querySelector('.btn.delete');
+    
+    if (btnSalvar) {
+        btnSalvar.onclick = function(e) {
+            e.preventDefault();
+            salvarDica();
+        };
+    }
+    
+    if (btnEditar) {
+        btnEditar.onclick = function(e) {
+            e.preventDefault();
+            cancelarEdicao();
+        };
+        btnEditar.innerHTML = '<i class="fa-solid fa-times"></i> Cancelar';
+        btnEditar.style.background = '#636e72';
+    }
+    
+    if (btnExcluir) {
+        btnExcluir.style.display = 'none'; // Ocultar botão excluir (usa da lista)
+    }
+});
+</script>
+
+
+
+</body>
+</html>
